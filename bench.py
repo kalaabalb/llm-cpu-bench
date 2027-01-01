@@ -73,6 +73,7 @@ def main():
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--out", default="results")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--worker", action="store_true", help="internal: benchmark one model in this process")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.dry_run:
@@ -84,7 +85,16 @@ def main():
     results = []
     for p in a.models:
         print("benchmarking", p, flush=True)
-        results.append(bench_model(p, a.threads, a.ctx, a.max_tokens, a.runs))
+        if a.worker or len(a.models) == 1:
+            results.append(bench_model(p, a.threads, a.ctx, a.max_tokens, a.runs))
+        else:  # one fresh process per model, so memory numbers do not include earlier models
+            import subprocess, tempfile
+            with tempfile.TemporaryDirectory() as td:
+                cmd = [sys.executable, os.path.abspath(__file__), "--models", p, "--threads", str(a.threads), "--ctx", str(a.ctx), "--max-tokens", str(a.max_tokens), "--runs", str(a.runs), "--out", td, "--worker"]
+                if subprocess.call(cmd) != 0:
+                    raise SystemExit("worker failed for " + p)
+                with open(os.path.join(td, "results.json"), encoding="utf-8") as f:
+                    results.extend(json.load(f)["results"])
     with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as f:
         json.dump({"machine": info, "results": results}, f, ensure_ascii=False, indent=2)
     table = summarize(results)
