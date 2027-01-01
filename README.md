@@ -18,6 +18,7 @@ python bench.py --models model-q4_k_m.gguf model-q8_0.gguf --threads 4 --runs 3
 ```
 
 Output goes to `results/results.json` (all runs and generated text) and `results/results.md` (summary table).
+On a slow connection, `python setup_and_run.py` installs, downloads two quantizations of a small model and runs everything; it can be interrupted and re-run.
 Use `python bench.py --dry-run` to check the script without a model.
 
 ## Method
