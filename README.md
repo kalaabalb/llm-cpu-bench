@@ -5,7 +5,7 @@ It measures load time, time to first token, generation speed (tokens per second)
 peak memory for each GGUF file you give it, so you can compare quantization levels
 (for example Q4 and Q8 of the same model) on your own machine.
 
-Status: first results collected (below). Memory numbers from the first run were measured in one shared process, so the second model's figure may include leftovers from the first; the script now runs each model in its own process, and the table will be refreshed after a re-run.
+Status: first results collected (below), from two runs on one laptop.
 
 ## Run it
 
@@ -30,11 +30,11 @@ Use `python bench.py --dry-run` to check the script without a model.
 
 | Model | File size (MB) | Load (s) | First token (s) | Tokens/s | Peak memory (MB) |
 |---|---|---|---|---|---|
-| SmolLM2-135M-Instruct Q4_K_M | 105 | 0.2 | 0.01 | 128.3 | 250 |
-| SmolLM2-135M-Instruct Q8_0 | 145 | 0.1 | 0.01 | 105.8 | 283 |
+| SmolLM2-135M-Instruct Q4_K_M | 105 | 0.2 | 0.01 | 109.9 | 250 |
+| SmolLM2-135M-Instruct Q8_0 | 145 | 0.1 | 0.01 | 103.6 | 275 |
 
-Machine: Intel Core i5-1135G7 (4 cores, 8 threads), 15 GiB RAM, Linux (Fedora), run with 4 threads, CPU only.
+Machine: Intel Core i5-1135G7 (4 cores, 8 threads), 15 GiB RAM, Linux (Fedora), run with 4 threads, CPU only. Each model ran in its own process. An earlier run, with both models in one process, gave 128.3 and 105.8 tokens/s, so speed varies by about 15% between runs on this laptop; the Q4 versus Q8 speed gap is within that noise, while the file size and memory differences are consistent.
 
 ## Limits
 
-The model is tiny (135 million parameters), so these numbers show the Q4 versus Q8 trade-off (Q4 is smaller and about 21% faster here) but say little about larger models. One machine, three short prompts and no automatic quality score, so treat the numbers as a comparison on that machine only.
+The model is tiny (135 million parameters), so these numbers show the Q4 versus Q8 trade-off (Q4 is smaller and uses a little less memory; its speed advantage here is not clearly larger than run-to-run noise) but say little about larger models. One machine, three short prompts and no automatic quality score, so treat the numbers as a comparison on that machine only.
